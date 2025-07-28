@@ -33,6 +33,16 @@ struct MainView: View {
             Button("차단 항목 선택") {
                 self.showPicker.toggle()
             }
+            
+            HStack(spacing: 16) {
+                Button("즉시 차단") {
+                    self.manager.immediatelyBlock()
+                }
+                
+                Button("즉시 차단 해제") {
+                    self.manager.releaseImmediatelyBlock()
+                }
+            }
         }
         .task {
             await self.manager.checkStatusRequestAuth()

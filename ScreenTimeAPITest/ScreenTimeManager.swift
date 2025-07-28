@@ -8,6 +8,11 @@
 import Combine
 import FamilyControls
 import Foundation
+import ManagedSettings
+
+extension ManagedSettingsStore.Name {
+    static let myStore: Self = .init("MyStore")
+}
 
 /*
  AuthorizationCenter가 초기화될 때, authorizationStatus 프로퍼티는 항상 .notDetermined
@@ -29,6 +34,14 @@ final class ScreenTimeManager: ObservableObject {
     var mustCheckStatus: Bool = false
     
     private let center: AuthorizationCenter = .shared
+    
+    /*
+     고유한 이름을 가진 ManagedSettingsStore를
+     iOS 15에서는 프로세스 당 1개
+     iOS 16에서는 프로세스 당 50개
+     까지 만들 수 있다.
+     */
+    private let store: ManagedSettingsStore = .init(named: .myStore)
     
     @MainActor
     func checkStatusRequestAuth() async {
@@ -58,5 +71,22 @@ final class ScreenTimeManager: ObservableObject {
                 print("revokeAuthorization failure: \(error)")
             }
         }
+    }
+    
+    /*
+     한 번에 최대 50개의 앱을 막을 수 있다.(50개 넘게 선택해서 차단하면, 차단이 되지 않는다.)
+     단, 카테고리를 통한 차단은 위 제약에 걸리지 않는다.(개별 50개 이상 앱과 카테고리를 선택할 경우, 카테고리만 차단된다.)
+     shield 프로퍼티를 통한 차단과 application.blockedApplications 프로퍼티를 통한 차단은 다른 효과를 낸다.
+     후자 같은 경우에는 아예 앱이 휴대폰에서 사라지게 된다.(삭제가 되는 것은 아니다.)
+     */
+    func immediatelyBlock() {
+        self.store.shield.applications = self.selection.applicationTokens
+        self.store.shield.applicationCategories = .specific(self.selection.categoryTokens, except: .init())
+//        self.store.application.blockedApplications = self.selection.applications
+    }
+    
+    func releaseImmediatelyBlock() {
+        self.store.shield.applicationCategories = nil
+//        self.store.application.blockedApplications = nil
     }
 }
