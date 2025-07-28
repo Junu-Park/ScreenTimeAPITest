@@ -14,8 +14,10 @@ struct MainView: View {
     
     @StateObject private var manager: ScreenTimeManager = .init()
     
+    @State private var showPicker: Bool = false
+    
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 16) {
             Text("권한 상태: \(self.manager.authStatus)")
             
             Button("권한 요청") {
@@ -26,6 +28,10 @@ struct MainView: View {
             
             Button("권한 철회") {
                 self.manager.revokeAuth()
+            }
+            
+            Button("차단 항목 선택") {
+                self.showPicker.toggle()
             }
         }
         .task {
@@ -43,6 +49,7 @@ struct MainView: View {
                 }
             }
         }
+        .familyActivityPicker(headerText: "헤더 텍스트", footerText: "푸터 텍스트", isPresented: self.$showPicker, selection: self.$manager.selection)
     }
 }
 
