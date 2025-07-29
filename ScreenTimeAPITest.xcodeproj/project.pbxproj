@@ -54,6 +54,9 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		51701D502E45E3C800CE0924 /* ScreenTimeAPITest */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				515992F62E49CAB300CF4AF1 /* Exceptions for "ScreenTimeAPITest" folder in "MonitorExtension" target */,
+			);
 			path = ScreenTimeAPITest;
 			sourceTree = "<group>";
 		};
@@ -435,6 +438,7 @@
 				INFOPLIST_FILE = MonitorExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MonitorExtension;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -461,6 +465,7 @@
 				INFOPLIST_FILE = MonitorExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MonitorExtension;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
