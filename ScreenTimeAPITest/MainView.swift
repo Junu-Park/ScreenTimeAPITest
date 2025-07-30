@@ -12,22 +12,24 @@ import SwiftUI
 struct MainView: View {
     @Environment(\.scenePhase) var phase
     
-    @StateObject private var manager: ScreenTimeManager = .init()
+    @StateObject private var stManager: ScreenTimeManager = .init()
     
     @State private var showPicker: Bool = false
     
+    private var notiManager: NotificationManager = .shared
+    
     var body: some View {
         VStack(spacing: 16) {
-            Text("권한 상태: \(self.manager.authStatus)")
+            Text("권한 상태: \(self.stManager.authStatus)")
             
             Button("권한 요청") {
                 Task {
-                    await self.manager.checkStatusRequestAuth()
+                    await self.stManager.checkStatusRequestAuth()
                 }
             }
             
             Button("권한 철회") {
-                self.manager.revokeAuth()
+                self.stManager.revokeAuth()
             }
             
             Button("차단 항목 선택") {
@@ -36,30 +38,45 @@ struct MainView: View {
             
             HStack(spacing: 16) {
                 Button("즉시 차단") {
-                    self.manager.immediatelyBlock()
+                    self.stManager.blockImmediately()
                 }
                 
                 Button("즉시 차단 해제") {
-                    self.manager.releaseImmediatelyBlock()
+                    self.stManager.unblock()
+                }
+            }
+            
+            DatePicker("시작", selection: self.$stManager.startDate, displayedComponents: [.hourAndMinute])
+            DatePicker("끝", selection: self.$stManager.endDate, displayedComponents: [.hourAndMinute])
+            
+            HStack(spacing: 16) {
+                Button("스케쥴 등록") {
+                    self.stManager.setMonitoring()
+                }
+                
+                Button("스케쥴 제거") {
+                    self.stManager.removeMonitoring()
                 }
             }
         }
+        .padding(16)
         .task {
-            await self.manager.checkStatusRequestAuth()
+            await self.notiManager.requestAuth()
+            await self.stManager.checkStatusRequestAuth()
         }
         .onChange(of: self.phase) { value in
             if value == .background {
-                self.manager.mustCheckStatus = true
+                self.stManager.mustCheckStatus = true
                 return
             }
             
-            if value == .active, self.manager.mustCheckStatus {
+            if value == .active, self.stManager.mustCheckStatus {
                 Task {
-                    await self.manager.checkStatusRequestAuth()
+                    await self.stManager.checkStatusRequestAuth()
                 }
             }
         }
-        .familyActivityPicker(headerText: "헤더 텍스트", footerText: "푸터 텍스트", isPresented: self.$showPicker, selection: self.$manager.selection)
+        .familyActivityPicker(headerText: "헤더 텍스트", footerText: "푸터 텍스트", isPresented: self.$showPicker, selection: self.$stManager.selection)
     }
 }
 
