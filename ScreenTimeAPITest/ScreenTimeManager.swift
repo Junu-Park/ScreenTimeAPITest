@@ -5,13 +5,21 @@
 //  Created by 박준우 on 7/27/25.
 //
 
-import Combine
+import DeviceActivity
 import FamilyControls
 import Foundation
 import ManagedSettings
 
 extension ManagedSettingsStore.Name {
     static let myStore: Self = .init("MyStore")
+}
+
+extension DeviceActivityName {
+    static let myActivity: Self = .init("MyActivity")
+}
+
+extension DeviceActivityEvent.Name {
+    static let myEvent: Self = .init("MyEvent")
 }
 
 /*
@@ -30,10 +38,14 @@ final class ScreenTimeManager: ObservableObject {
      applicationTokens 프로퍼티에 해당 카테고리의 포함된 앱들의 토큰이 추가되지 않는다.
      */
     @Published var selection: FamilyActivitySelection = .init(includeEntireCategory: true)
+    @Published var startDate: Date = Date()
+    @Published var endDate: Date = Date()
     
     var mustCheckStatus: Bool = false
     
     private let center: AuthorizationCenter = .shared
+    
+    private let monitor: DeviceActivityCenter = .init()
     
     /*
      고유한 이름을 가진 ManagedSettingsStore를
@@ -79,14 +91,58 @@ final class ScreenTimeManager: ObservableObject {
      shield 프로퍼티를 통한 차단과 application.blockedApplications 프로퍼티를 통한 차단은 다른 효과를 낸다.
      후자 같은 경우에는 아예 앱이 휴대폰에서 사라지게 된다.(삭제가 되는 것은 아니다.)
      */
-    func immediatelyBlock() {
+    func blockImmediately() {
         self.store.shield.applications = self.selection.applicationTokens
         self.store.shield.applicationCategories = .specific(self.selection.categoryTokens, except: .init())
 //        self.store.application.blockedApplications = self.selection.applications
     }
     
-    func releaseImmediatelyBlock() {
+    func unblock() {
         self.store.shield.applicationCategories = nil
 //        self.store.application.blockedApplications = nil
+    }
+    
+    private func getDateComponents(date: Date) -> DateComponents {
+        return Calendar.current.dateComponents([.hour, .minute], from: date)
+    }
+    
+    func setMonitoring() {
+        let start = self.getDateComponents(date: self.startDate)
+        let end = self.getDateComponents(date: self.endDate)
+        /*
+         스케쥴의 간격은 최소 15분 ~ 일주일이어야 한다.
+         
+         warningTime은 스케쥴 시작/끝 전, 사용 한계에 도달하기 전에 warning콜백 메서드를 실행시킨다.
+         (ex. warningTime 1분이면 스케쥴 시작과 끝 1분전과 사용 한계 도달하기 1분전에 콜백 메서드가 실행된다.)
+         만약 스케쥴의 시작과 끝의 시간 간격보다 warningTime이 더 크다면, 스케쥴은 시작 전 콜백 메서드만 호출되는 것으로 제한된다.
+         warningTime은 초 단위 설정 가능하다
+         */
+        let schedule = DeviceActivitySchedule(intervalStart: start, intervalEnd: end, repeats: true, warningTime: .init(minute: 1))
+        /*
+         threshold는 스케쥴 이내에 포함되는 앱/카테고리/웹도메인 조합에 대해 한 번 콜백을 발생시킨다.
+         threshold는 초 단위 설정 가능하다
+         */
+        let event = DeviceActivityEvent(threshold: .init(minute: 1))
+        
+        /*
+         한 번에 모니터링할 수 있는 최대 activity는 앱과 익스텐션을 합쳐서 동시에 20개
+         DeviceActivityMonitor Extension의 메모리 제한 6MB
+         현재 시간이 schedule의 시간 간격 중간이더라도 시작 콜백이 호출된다.
+         
+         해당 DeviceActivityName을 이미 모니터링 중이라면, 덮어쓰기가 된다.
+         */
+        do {
+            try self.monitor.startMonitoring(.myActivity, during: schedule, events: [.myEvent: event])
+        } catch {
+            print(error)
+        }
+    }
+    
+    func removeMonitoring() {
+        /*
+         중단할 activity를 지정하지 않을 경우, 모든 activity를 중단된다.
+         중단하는 경우에도 종료 콜백이 호출된다.
+         */
+        self.monitor.stopMonitoring([.myActivity])
     }
 }
