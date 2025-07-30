@@ -42,6 +42,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		515992F62E49CAB300CF4AF1 /* Exceptions for "ScreenTimeAPITest" folder in "MonitorExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				NotificationManager.swift,
+			);
+			target = 51701E1C2E49B75B00CE0924 /* MonitorExtension */;
+		};
 		51701E2C2E49B75B00CE0924 /* Exceptions for "MonitorExtension" folder in "MonitorExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
