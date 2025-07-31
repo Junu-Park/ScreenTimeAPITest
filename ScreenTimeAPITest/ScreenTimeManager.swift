@@ -16,6 +16,7 @@ extension ManagedSettingsStore.Name {
 
 extension DeviceActivityName {
     static let myActivity: Self = .init("MyActivity")
+    static let myActivity2: Self = .init("MyActivity2")
 }
 
 extension DeviceActivityEvent.Name {
@@ -106,7 +107,7 @@ final class ScreenTimeManager: ObservableObject {
         return Calendar.current.dateComponents([.hour, .minute], from: date)
     }
     
-    func setMonitoring() {
+    func setMonitoring(_ isActivity2: Bool = false) {
         let start = self.getDateComponents(date: self.startDate)
         let end = self.getDateComponents(date: self.endDate)
         /*
@@ -122,17 +123,20 @@ final class ScreenTimeManager: ObservableObject {
          threshold는 스케쥴 이내에 포함되는 앱/카테고리/웹도메인 조합에 대해 한 번 콜백을 발생시킨다.
          threshold는 초 단위 설정 가능하다
          */
-        let event = DeviceActivityEvent(threshold: .init(minute: 1))
+        let event = DeviceActivityEvent(applications: self.selection.applicationTokens, threshold: .init(minute: 1))
         
         /*
          한 번에 모니터링할 수 있는 최대 activity는 앱과 익스텐션을 합쳐서 동시에 20개
          DeviceActivityMonitor Extension의 메모리 제한 6MB
          현재 시간이 schedule의 시간 간격 중간이더라도 시작 콜백이 호출된다.
          
-         해당 DeviceActivityName을 이미 모니터링 중이라면, 덮어쓰기가 된다.
+         해당 DeviceActivityName을 이미 모니터링 중이라면, 덮어쓰기 된다.
+         
+         events의 키값인 DeviceActivityEvent.Name는 DeviceActivityName 간에 겹쳐도 덮어쓰기 되지 않는다.
+         (즉, DeviceActivityEvent.Name이 같더라도, DeviceActivityName별로 따로 이벤트가 발생한다.)
          */
         do {
-            try self.monitor.startMonitoring(.myActivity, during: schedule, events: [.myEvent: event])
+            try self.monitor.startMonitoring(isActivity2 ? .myActivity2 : .myActivity, during: schedule, events: [.myEvent: event])
         } catch {
             print(error)
         }
@@ -143,6 +147,6 @@ final class ScreenTimeManager: ObservableObject {
          중단할 activity를 지정하지 않을 경우, 모든 activity를 중단된다.
          중단하는 경우에도 종료 콜백이 호출된다.
          */
-        self.monitor.stopMonitoring([.myActivity])
+        self.monitor.stopMonitoring()
     }
 }

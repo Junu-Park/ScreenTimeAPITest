@@ -15,6 +15,7 @@ struct MainView: View {
     @StateObject private var stManager: ScreenTimeManager = .init()
     
     @State private var showPicker: Bool = false
+    @State private var isActivity2: Bool = false
     
     private var notiManager: NotificationManager = .shared
     
@@ -50,8 +51,10 @@ struct MainView: View {
             DatePicker("끝", selection: self.$stManager.endDate, displayedComponents: [.hourAndMinute])
             
             HStack(spacing: 16) {
+                Toggle("Activity2", isOn: self.$isActivity2)
+                
                 Button("스케쥴 등록") {
-                    self.stManager.setMonitoring()
+                    self.stManager.setMonitoring(self.isActivity2)
                 }
                 
                 Button("스케쥴 제거") {
