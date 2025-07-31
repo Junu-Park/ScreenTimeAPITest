@@ -97,6 +97,10 @@ final class ScreenTimeManager: ObservableObject {
      (스크린 타임 앱 권한을 다시 설정하면 차단이 풀린다.)
      
      차단된 앱을 삭제 후, 재설치 해도 차단되어 있다.
+     
+     같은 앱을 여러 스크린 타임 앱에서 차단한 경우,
+     커스텀 쉴드를 적용한 앱들 간의 우선 순위 로직은 알 수 없지만
+     쉴드를 커스텀 하지 않은 경우 커스텀 쉴드를 적용한 앱들보다 우선되는 것으로 파악
      */
     func blockImmediately() {
         self.store.shield.applications = self.selection.applicationTokens
