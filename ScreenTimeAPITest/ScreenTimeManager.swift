@@ -91,6 +91,12 @@ final class ScreenTimeManager: ObservableObject {
      단, 카테고리를 통한 차단은 위 제약에 걸리지 않는다.(개별 50개 이상 앱과 카테고리를 선택할 경우, 카테고리만 차단된다.)
      shield 프로퍼티를 통한 차단과 application.blockedApplications 프로퍼티를 통한 차단은 다른 효과를 낸다.
      후자 같은 경우에는 아예 앱이 휴대폰에서 사라지게 된다.(삭제가 되는 것은 아니다.)
+     
+     스크린 타임 권한이 있는 앱은 차단되지 않는다.
+     단, 차단한 후 차단한 앱의 스크린 타임 앱 권한을 설정에서 제거하면 차단된다.
+     (스크린 타임 앱 권한을 다시 설정하면 차단이 풀린다.)
+     
+     차단된 앱을 삭제 후, 재설치 해도 차단되어 있다.
      */
     func blockImmediately() {
         self.store.shield.applications = self.selection.applicationTokens
@@ -99,6 +105,7 @@ final class ScreenTimeManager: ObservableObject {
     }
     
     func unblock() {
+        self.store.shield.applications = nil
         self.store.shield.applicationCategories = nil
 //        self.store.application.blockedApplications = nil
     }
